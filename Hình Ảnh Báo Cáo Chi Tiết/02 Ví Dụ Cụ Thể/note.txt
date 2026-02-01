@@ -1,0 +1,35 @@
+├── 1) No motion (không có chuyển động)
+│     ├─ Sensor đọc: LOW
+│     ├─ Hành động:
+│     │    ├─ giữ trạng thái LED ảo = OFF (nếu đang OFF)
+│     │    ├─ (tùy) gửi status "no motion" lên Blynk / Firebase (thưa thớt)
+│     │    └─ không gửi Telegram
+│     └─ Notes:
+│          ├─ không làm gì nhiều để tiết kiệm API / pin / băng thông
+│          └─ vẫn theo dõi sensor liên tục (poll / ISR)
+│
+└── 2) Motion detected (có chuyển động — ví dụ: bàn tay lướt qua)
+      ├─ Trigger:
+      │    ├─ sensor PIR đọc HIGH (rising edge)  <- phát hiện chuyển động mới
+      │
+      ├─ Immediate actions (vừa phát hiện)
+      │    ├─ tăng biến đếm motionCount++  (đếm số lần)
+      │    ├─ Blynk:
+      │    │    ├─ bật LED ảo (V0.on())
+      │    │    └─ ghi dòng vào Terminal (V1): "Phát hiện chuyển động! Lần N"
+      │    └─ Telegram:
+      │         ├─ nếu (millis() - lastNotify >= notifyInterval) thì (Nhằm tránh việc gửi thông báo liên tục)
+      │         │     ├─ gửi tin nhắn Telegram "Phát hiện chuyển động! Lần N"
+      │         └─ else: bỏ qua (rate-limit)
+      │
+      ├─ While motion persists (sensor vẫn HIGH)
+      │    ├─ giữ LED ảo ON
+      │    ├─ không gửi Telegram nhiều lần (dùng notifyInterval)
+      │
+      └─ When motion ends (falling edge)
+           ├─ Sensor đọc LOW (rising->falling detected)
+           ├─ Blynk:
+           │    ├─ tắt LED ảo
+           │    └─ ghi Terminal: "Không phát hiện chuyển động"
+           └─ không gửi Telegram 
+  
